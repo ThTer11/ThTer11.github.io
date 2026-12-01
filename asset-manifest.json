@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.3b71b778.css",
-    "main.js": "/static/js/main.ef4b4adf.js",
+    "main.css": "/static/css/main.f25fae6c.css",
+    "main.js": "/static/js/main.f50bbdfc.js",
     "static/js/313.ba408953.chunk.js": "/static/js/313.ba408953.chunk.js",
     "static/js/453.867b3f8a.chunk.js": "/static/js/453.867b3f8a.chunk.js",
     "static/js/151.3004c858.chunk.js": "/static/js/151.3004c858.chunk.js",
@@ -9,14 +9,14 @@
     "static/media/profile.png": "/static/media/profile.68f2b52a690a17e90700.png",
     "static/media/Google_Scholar_logo.svg.png": "/static/media/Google_Scholar_logo.svg.bb097d9ba6a041ee325d.png",
     "index.html": "/index.html",
-    "main.3b71b778.css.map": "/static/css/main.3b71b778.css.map",
-    "main.ef4b4adf.js.map": "/static/js/main.ef4b4adf.js.map",
+    "main.f25fae6c.css.map": "/static/css/main.f25fae6c.css.map",
+    "main.f50bbdfc.js.map": "/static/js/main.f50bbdfc.js.map",
     "313.ba408953.chunk.js.map": "/static/js/313.ba408953.chunk.js.map",
     "453.867b3f8a.chunk.js.map": "/static/js/453.867b3f8a.chunk.js.map",
     "151.3004c858.chunk.js.map": "/static/js/151.3004c858.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.3b71b778.css",
-    "static/js/main.ef4b4adf.js"
+    "static/css/main.f25fae6c.css",
+    "static/js/main.f50bbdfc.js"
   ]
 }
