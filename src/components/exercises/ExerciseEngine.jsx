@@ -485,6 +485,7 @@ export default function ExerciseEngine({
   courseHints = {},
   onPhaseChange,
   setupRequest = 0,
+  renderSetup,
 }) {
   const labels = getExerciseUiText(lang);
   const [initialSettings] = useState(() => resolveInitialSettings(tool));
@@ -528,7 +529,8 @@ export default function ExerciseEngine({
   const statisticsEnabled = tool.statistics === true || tool.statistics?.enabled === true || (
     tool.statistics === undefined && scoreEnabled
   );
-  const autoNext = tool.feedback?.autoNext ?? tool.series?.autoAdvance;
+  const feedback = question?.feedback ?? tool.feedback;
+  const autoNext = feedback?.autoNext ?? tool.series?.autoAdvance;
   const overviewHints = useMemo(
     () => collectToolCourseHints(tool, courseHints),
     [courseHints, tool],
@@ -554,7 +556,7 @@ export default function ExerciseEngine({
     setDifficulty(variantId);
   }, [difficulty, tool]);
 
-  const prepareQuestion = useCallback(() => {
+  const prepareQuestion = useCallback((questionIndex = 0) => {
     try {
       const generated = createQuestionAvoidingDuplicates(
         tool,
@@ -562,6 +564,8 @@ export default function ExerciseEngine({
         Math.random,
         selectedExerciseLevel,
         questionSignaturesRef.current,
+        undefined,
+        { questionIndex, questionCount },
       );
       const nextQuestion = generated.question;
       const nextSpec = resolveAnswerSpec(tool.answer, nextQuestion.answer);
@@ -596,7 +600,7 @@ export default function ExerciseEngine({
       setGenerationError(true);
       return false;
     }
-  }, [difficulty, selectedExerciseLevel, tool]);
+  }, [difficulty, questionCount, selectedExerciseLevel, tool]);
 
   const start = () => {
     const newSession = createSession(questionCount);
@@ -623,7 +627,7 @@ export default function ExerciseEngine({
       return;
     }
 
-    if (prepareQuestion()) {
+    if (prepareQuestion(session.completed)) {
       setPhase("active");
     }
   }, [prepareQuestion, questionCount, session.completed, setPhase]);
@@ -775,7 +779,7 @@ export default function ExerciseEngine({
   if (phase === "setup") {
     return (
       <>
-        <SetupPanel
+        {renderSetup ? renderSetup({ onStart: start, questionCount, setQuestionCount }) : <SetupPanel
           tool={tool}
           lang={lang}
           labels={labels}
@@ -787,7 +791,7 @@ export default function ExerciseEngine({
           onStart={start}
           onOpenCourseOverview={() => setOverviewOpen(true)}
           courseReminderCount={overviewHints.length}
-        />
+        />}
         {generationError && <p className="exercise-inline-error">{labels.generationError}</p>}
         {overviewOpen && (
           <CourseHintModal hints={overviewHints} lang={lang} labels={labels} onClose={() => setOverviewOpen(false)} />
@@ -891,7 +895,7 @@ export default function ExerciseEngine({
           )}
           {question.diagram?.type === "parabola" && <ParabolaDiagram diagram={question.diagram} lang={lang} />}
 
-          {tool.feedback?.showHints !== false && hintCount > 0 && (question.hints ?? []).slice(0, hintCount).map((hint, index) => (
+          {feedback?.showHints !== false && hintCount > 0 && (question.hints ?? []).slice(0, hintCount).map((hint, index) => (
             <div key={index} className="exercise-study-hint">
               <strong>{labels.hint} {index + 1}</strong>
               <MathRenderer content={localize(hint, lang)} />
@@ -925,7 +929,7 @@ export default function ExerciseEngine({
               </p>
             )}
 
-            {phase === "active" && tool.feedback?.showHints !== false && hintCount < (question.hints ?? []).length && (
+            {phase === "active" && feedback?.showHints !== false && hintCount < (question.hints ?? []).length && (
               <button type="button" className="exercise-hint-button" onClick={() => setHintCount((count) => count + 1)}>
                 {hintCount === 0 ? labels.hint : labels.nextHint}
               </button>
@@ -954,10 +958,10 @@ export default function ExerciseEngine({
               answerSpec={answerSpec}
               lang={lang}
               labels={labels}
-              feedback={tool.feedback}
+              feedback={feedback}
               onOpenCourse={setOpenHint}
               onNext={advance}
-              showNext={tool.feedback?.showNextButton !== false && tool.feedback?.nextQuestion !== false}
+              showNext={feedback?.showNextButton !== false && feedback?.nextQuestion !== false}
               session={session}
             />
             </ResponsiveFeedback>

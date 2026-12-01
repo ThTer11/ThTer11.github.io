@@ -1,6 +1,6 @@
 import { pickRandom, randomInteger } from "../core/random";
 import { formatGeneratedOdeExpression as tex } from "../math/odeFormatting";
-import { simpleForcingProblem } from "./simpleOdeProblems";
+import { constantCoefficientForcing, simpleForcingProblem } from "./simpleOdeProblems";
 import { odeExplanation } from "./odeExplanation";
 import { validateOdeAnswer } from "../math/differentialEquations";
 
@@ -17,8 +17,8 @@ const R = "\\mathbb R";
 const realPoints = [-1.13, -.91, -.73, -.51, -.29, -.11, 0, .13, .31, .53, .71, .89, 1.07];
 
 /** Every coefficient carries a simple explicit primitive, interval and derivation. */
-function coefficient(level, rng) {
-  const k = nz(rng, level === 1 ? 7 : 3);
+function coefficient(level, rng, levelOneMax = 7) {
+  const k = nz(rng, level === 1 ? levelOneMax : 3);
   let a, A, h = null, method = "usual", work, interval = R, t0 = 0, points = realPoints;
 
   if (level === 1) {
@@ -126,21 +126,27 @@ It follows that an antiderivative of $a:t\\mapsto ${tex(a)}$ is $$A:t\\mapsto ${
   return { a, A, h: h ?? `exp(${opposite(A)})`, interval, t0, points, method, work };
 }
 
-export function generateDifferentialEquation({ difficulty = "homogeneous", level = 1, rng = Math.random } = {}) {
+export function generateDifferentialEquation({ difficulty = "homogeneous", level = 1, rng = Math.random, nonConstantParticular = false } = {}) {
   const maximumLevel = difficulty === "inhomogeneous" ? 4 : 3;
   level = Math.max(1, Math.min(maximumLevel, Number(level) || 1));
-  const data = difficulty !== "homogeneous" && level >= 2 ? simpleForcingProblem(level, rng) : coefficient(level, rng);
-  const { a, A, h, interval, method, work } = data;
   const homogeneousOnly = difficulty === "homogeneous", unique = difficulty === "initial-value";
+  const useSimpleParticular = unique && level === 1 && nonConstantParticular;
+  const constantParticular = level === 1 && !useSimpleParticular;
+  const data = !homogeneousOnly && level >= 2
+    ? simpleForcingProblem(level, rng)
+    : coefficient(level, rng, useSimpleParticular ? 3 : 7);
+  const { a, A, h, interval, method, work } = data;
   let b = "0", p = "0", form = "", parameters = "", dp = "0", variation;
   if (!homogeneousOnly) {
-    if (level === 1) {
+    if (constantParticular) {
       b = String(nz(rng, 9)); p = `${b}/(${a})`; form = "B"; parameters = `B=\\frac{${b}}{${a}}`;
     } else {
-      ({ b, p, dp = "0", form = "", parameters = "", variation } = data);
+      ({ b, p, dp = "0", form = "", parameters = "", variation } = useSimpleParticular
+        ? constantCoefficientForcing(Number(a), rng)
+        : data);
     }
   }
-  const t0 = unique && level === 1 ? randomInteger(-2, 2, rng) : data.t0;
+  const t0 = unique && constantParticular ? randomInteger(-2, 2, rng) : data.t0;
   const y0 = unique ? randomInteger(-5, 5, rng) : undefined;
   const pAtPoint = p.replace(/\bt\b/g, `(${t0})`);
   const hAtPoint = h.replace(/\bt\b/g, `(${t0})`);
@@ -149,7 +155,7 @@ export function generateDifferentialEquation({ difficulty = "homogeneous", level
   let expected = add(p, product(constant, h));
   if (variation) {
     expected = product(add(variation.U, constant), h);
-  } else if (unique && level === 1) {
+  } else if (unique && constantParticular) {
     expected = add(p, product(`(${y0}-(${p}))`, `exp(-(${a})*(${shift(t0)}))`));
   }
   const family = tex(variation ? product(add(variation.U, "C"), h) : add(p, product("C", h)));
@@ -157,7 +163,7 @@ export function generateDifferentialEquation({ difficulty = "homogeneous", level
   const magnitude = numericalA ? (Math.abs(Number(a)) === 1 ? "" : String(Math.abs(Number(a)))) : tex(a.startsWith("-") ? a.slice(1) : a);
   const eq = `y'(t)${a.startsWith("-") ? "-" : "+"}${magnitude}y(t)=${tex(b)}`;
   const condition = unique ? tr(` vérifiant $y(${t0})=${y0}$`, ` satisfying $y(${t0})=${y0}$`) : tr("", "");
-  const hint = homogeneousOnly || level >= 3 ? tr("", "") : level === 1
+  const hint = homogeneousOnly || level >= 3 ? tr("", "") : constantParticular
     ? tr("Chercher une solution particulière parmi les fonctions constantes.", "Look for a constant particular solution.")
     : tr(`Chercher une solution particulière $y_P:t\\mapsto ${form}$, où les paramètres sont réels.`, `Look for a particular solution $y_P:t\\mapsto ${form}$ with real parameters.`);
   const explanation = odeExplanation({ level, homogeneousOnly, unique, interval, a, A, h, p, dp, b, form, parameters, variation, work, family, expected, t0, y0, constant, conditionExpression });

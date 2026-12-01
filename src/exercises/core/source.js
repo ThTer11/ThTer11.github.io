@@ -147,13 +147,14 @@ export function createQuestionAvoidingDuplicates(
   level = null,
   seenSignatures = new Set(),
   maximumAttempts = 60,
+  options = {},
 ) {
   const attempts = Math.max(1, Number(maximumAttempts) || 1);
   let fallbackQuestion;
   let fallbackSignature;
 
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    const question = createQuestion(tool, difficulty, rng, level, { seenSignatures });
+    const question = createQuestion(tool, difficulty, rng, level, { ...options, seenSignatures });
     const signature = createQuestionSignature(question);
     fallbackQuestion = question;
     fallbackSignature = signature;

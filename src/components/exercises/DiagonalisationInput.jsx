@@ -257,7 +257,7 @@ export default function DiagonalisationInput({ question, value, onChange, onChec
     }
   }, [stage]);
   const recognition = question.spectralTask === "recognition";
-  const characteristicTask = question.spectralTask === "eigenvalues";
+  const characteristicTask = question.spectralTask === "eigenvalues" || question.characteristicStep;
   const lockedVectors = stage === "diagonalization";
   const fieldProps = { disabled, text, labels };
   const recurrence = question.spectralTask === "recurrence";

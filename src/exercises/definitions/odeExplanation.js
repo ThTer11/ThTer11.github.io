@@ -38,7 +38,7 @@ export function odeExplanation({ level, homogeneousOnly, unique, a, A, h, p, b, 
           + `$$u:t\\mapsto ${tex(variation.U)},$$`
           + (fr ? "on peut choisir comme solution particulière" : "we may choose the particular solution")
           + `$$y_P:t\\mapsto ${tex(p)}.$$`;
-      } else if (level === 1) {
+      } else if (level === 1 && form === "B") {
         body = (fr
           ? `On cherche une solution particulière de la forme $y_P:t\\mapsto B$. Cette fonction est solution si et seulement si`
           : `Look for a particular solution of the form $y_P:t\\mapsto B$. It is a solution if and only if`)

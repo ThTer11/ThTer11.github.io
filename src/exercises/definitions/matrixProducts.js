@@ -61,10 +61,10 @@ export function validateMatrixProductAnswer(value, { expected, question, lang = 
   return outcomes.every((outcome) => outcome.correct);
 }
 
-export function generateMatrixMultiplication({ difficulty = "product", rng = Math.random, seenSignatures } = {}) {
+export function generateMatrixMultiplication({ difficulty = "product", rng = Math.random, seenSignatures, requireDefined = false } = {}) {
   const symbolic = difficulty === "matrix-vector";
   const order = symbolic ? "AX" : rng() < .5 ? "AB" : "BA";
-  const defined = symbolic || productIsDefined(seenSignatures, rng);
+  const defined = symbolic || requireDefined || productIsDefined(seenSignatures, rng);
   const shapes = [[[2, 2], [2, 2]], [[2, 2], [2, 1]], [[1, 2], [2, 2]],
     [[2, 1], [1, 2]], [[3, 3], [3, 3]], [[2, 3], [3, 2]], [[3, 2], [2, 3]], [[3, 3], [3, 1]], [[2, 3], [3, 1]]];
   const availableShapes = symbolic ? shapes.filter(([left]) => left[0] > 1 && left[1] > 1) : shapes;

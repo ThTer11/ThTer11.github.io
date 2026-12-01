@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon, CalculatorIcon, ChartBarIcon, ChevronDownIcon, TableCellsIcon, VariableIcon, WrenchScrewdriverIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ArrowRightIcon, CalculatorIcon, ChartBarIcon, ChevronDownIcon, ClipboardDocumentListIcon, TableCellsIcon, VariableIcon, WrenchScrewdriverIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link, useLocation } from "react-router-dom";
 import NavBar from "../components/NavBar";
 import ExerciseEngine from "../components/exercises/ExerciseEngine";
@@ -8,6 +8,7 @@ import { useLang } from "../App";
 import { courseHintsById, getExerciseTool } from "../exercises/registry";
 import { getExerciseUiText } from "../exercises/content/uiText";
 import { localize } from "../exercises/core/localize";
+import { mockExamTool } from "../exercises/definitions/mockExam";
 import { getPracticeGroups } from "../practice/catalog";
 import "../showcase.css";
 import "../exercise.css";
@@ -100,6 +101,10 @@ export default function ExerciseCatalog() {
         )}
         <header className="practice-heading" hidden={sessionVisible}>
           <h1>{t.practice.title}</h1>
+          <Link to={`/${lang}/entrainements/examen-blanc`} className="showcase-action showcase-action-link practice-exam-link">
+            <ClipboardDocumentListIcon className="exercise-small-icon" aria-hidden="true" />
+            {localize(mockExamTool.title, lang)}
+          </Link>
         </header>
         <div className={`practice-groups${sessionVisible ? " practice-session-contents" : ""}`}>
           {groups.map((group) => {

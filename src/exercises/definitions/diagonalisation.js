@@ -288,7 +288,7 @@ function spectralCorrection(task, expected, submitted = {}) {
     return ode ? content.replaceAll("\n", "<br />") : content;
   };
   return {
-    answerDisplay,
+    answerDisplay: submitted.stage === "polynomial" ? `$$\\chi_A(\\lambda)=${polynomial}$$` : answerDisplay,
     explanation: tr(explanation("fr"), explanation("en")),
     ...(ode ? { explanationTrustedHtml: true } : {}),
   };
@@ -331,7 +331,7 @@ const continueWith = (value, stage, fields = {}) => ({ status: "continue", nextA
 
 export function emptySpectralAnswer(question) {
   if (question.spectralTask === "recognition") return { stage: "recognition", decision: "", eigenvalue: "" };
-  if (question.spectralTask === "eigenvalues") {
+  if (question.spectralTask === "eigenvalues" || question.characteristicStep) {
     return { stage: "polynomial", polynomialCoefficients: ["", ""], eigenvalues: "" };
   }
   if (question.spectralTask === "power") return { stage: "power-decomposition", P: blank(2, 2), D: blank(2, 2) };

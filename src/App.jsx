@@ -12,6 +12,7 @@ import TikzEditor from "./pages/TikzEditor";
 import ExerciseCatalog from "./pages/ExerciseCatalog";
 import ExerciseCategory from "./pages/ExerciseCategory";
 import ExerciseTool from "./pages/ExerciseTool";
+import MockExam from "./pages/MockExam";
 
 const LangContext = createContext();
 export const useLang = () => useContext(LangContext);
@@ -100,6 +101,7 @@ export default function App() {
         <Route path="/:lang/application-lineaire" element={<LangWrapper><LinearMap /></LangWrapper>} />
         <Route path="/:lang/tikz" element={<LangWrapper><TikzEditor /></LangWrapper>} />
         <Route path="/:lang/entrainements" element={<LangWrapper><ExerciseCatalog /></LangWrapper>} />
+        <Route path="/:lang/entrainements/examen-blanc" element={<LangWrapper><MockExam /></LangWrapper>} />
         <Route path="/:lang/entrainements/:categoryId" element={<LangWrapper><ExerciseCategory /></LangWrapper>} />
         <Route path="/:lang/entrainements/:categoryId/:toolId" element={<LangWrapper><ExerciseTool /></LangWrapper>} />
         <Route path="/:lang/conferences" element={<LangWrapper><Conferences /></LangWrapper>} />

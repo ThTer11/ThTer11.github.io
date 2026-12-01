@@ -161,10 +161,10 @@ function generateGaussInversion(level, rng) {
   };
 }
 
-export function generateMatrixInversion({ difficulty = "inverse-2x2", level = 1, rng = Math.random } = {}) {
+export function generateMatrixInversion({ difficulty = "inverse-2x2", level = 1, rng = Math.random, requireInvertible = false } = {}) {
   if (difficulty === "inverse-gauss") return generateGaussInversion(level, rng);
   const small = difficulty === "inverse-2x2";
-  const singular = rng() < (small ? .25 : .2);
+  const singular = !requireInvertible && rng() < (small ? .25 : .2);
   const matrix = small
     ? (singular ? singular2(rng) : generateInvertibleMatrix(2, { min: -4, max: 4, rng }))
     : Number(level) >= 3 ? general3(singular, rng) : triangular3(Number(level) || 1, singular, rng);

@@ -12,6 +12,16 @@
 .dark .practice-page{color:#f1f5f9}
 .practice-heading{margin-bottom:1.6rem}
 .practice-heading h1{font-size:clamp(1.75rem,3.1vw,2.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.15;margin:0}
+.practice-exam-link{margin-top:.85rem}
+.practice-exam-setup{--exam-divider:#dbe4ed;--exam-number-bg:#e8effa;--exam-number-color:#305487;max-width:58rem;padding:clamp(1rem,3vw,2rem);margin-block:.75rem 1rem}
+.dark .practice-exam-setup{--exam-divider:#314156;--exam-number-bg:#233854;--exam-number-color:#c1d5f1}
+.practice-exam-setup .practice-heading{margin-bottom:1.1rem}
+.practice-exam-setup .practice-heading p{margin:.65rem 0 0}
+.practice-exam-topics{display:grid;grid-template-columns:minmax(0,1fr);column-gap:1.5rem;margin:0 0 1.4rem;padding:0;list-style:none}
+.practice-exam-topics li{display:grid;grid-template-columns:1.75rem minmax(0,1fr);align-content:center;align-items:center;gap:.65rem;padding:.65rem 0;border-bottom:1px solid var(--exam-divider);line-height:1.4}
+.practice-exam-topic-number{display:grid;place-items:center;min-height:1.75rem;border-radius:50%;background:var(--exam-number-bg);color:var(--exam-number-color);font-size:.82rem;font-weight:700}
+.practice-exam-count{margin-bottom:1.25rem}
+:is(.practice-exam-link,.practice-exam-setup .showcase-action):focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .practice-groups{display:grid;gap:1.35rem;min-width:0}
 .practice-group{min-width:0;padding:1.4rem;border:1px solid var(--practice-group-border);border-radius:1.35rem;background:var(--practice-group-bg);scroll-margin-top:calc(var(--site-nav-height,64px) + 16px)}
 .practice-group-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.05rem}
@@ -54,6 +64,7 @@
 .practice-page :is(a,button):focus-visible,.practice-back-link:focus-visible{outline:3px solid #3b82f6;outline-offset:4px}
 
 @media(min-width:760px){
+  .practice-exam-topics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .practice-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:1200px){.practice-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

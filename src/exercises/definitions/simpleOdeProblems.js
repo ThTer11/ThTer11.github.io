@@ -22,6 +22,28 @@ const parameterValues = (entries) => tr(
 const shift = (c) => c === 0 ? "t" : c > 0 ? `t-${c}` : `t+${-c}`;
 const opposite = (expression) => expression.startsWith("-(") && expression.endsWith(")") ? expression.slice(2, -1) : expression.startsWith("-") ? expression.slice(1) : `-(${expression})`;
 
+export function constantCoefficientForcing(a, rng) {
+  const m = pickRandom([-2, -1, 1, 2], rng);
+  if (rng() < .5) {
+    const n = randomInteger(-2, 2, rng);
+    return {
+      b: add(mul(a * m, "t"), String(m + a * n)),
+      p: add(mul(m, "t"), String(n)),
+      form: "Mt+N",
+      parameters: parameterValues([{ name: "M", value: String(m) }, { name: "N", value: String(n) }]),
+    };
+  }
+
+  const rate = a === -1 ? -1 : 1;
+  const mode = `exp(${mul(rate, "t")})`;
+  return {
+    b: mul((a + rate) * m, mode),
+    p: mul(m, mode),
+    form: `M${tex(mode)}`,
+    parameters: parameterValues([{ name: "M", value: String(m) }]),
+  };
+}
+
 /** Select solvable equations so variation of constants always reduces to a short primitive. */
 export function simpleForcingProblem(level, rng) {
   const m = nz(rng), base = { interval: "\\mathbb R", t0: 0, points: [-1.13, -.91, -.73, -.51, -.29, -.11, 0, .13, .31, .53, .71, .89, 1.07] };
